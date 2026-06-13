@@ -1,0 +1,142 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.player{
+    width:380px;
+    background:#fff;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    text-align:center;
+}
+
+.player h1{
+    margin-bottom:15px;
+}
+
+.album-art img{
+    width:250px;
+    height:250px;
+    border-radius:15px;
+    object-fit:cover;
+    transition:0.4s;
+}
+
+.album-art img:hover{
+    transform:scale(1.05);
+}
+
+.song-info{
+    margin:15px 0;
+}
+
+.song-info h2{
+    color:#222;
+}
+
+.song-info p{
+    color:gray;
+}
+
+.time{
+    display:flex;
+    justify-content:space-between;
+    margin-top:10px;
+    font-size:14px;
+}
+
+#progress{
+    width:100%;
+    margin:15px 0;
+    cursor:pointer;
+}
+
+.controls{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    margin:20px 0;
+}
+
+.controls button{
+    width:55px;
+    height:55px;
+    border:none;
+    border-radius:50%;
+    background:#2a5298;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.controls button:hover{
+    background:#1e3c72;
+    transform:scale(1.1);
+}
+
+.volume-section{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:15px 0;
+}
+
+.volume-section input{
+    width:100%;
+}
+
+.playlist{
+    margin-top:20px;
+    text-align:left;
+}
+
+.playlist h3{
+    margin-bottom:10px;
+}
+
+.playlist ul{
+    list-style:none;
+}
+
+.playlist li{
+    padding:10px;
+    margin:5px 0;
+    background:#f2f2f2;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.playlist li:hover{
+    background:#dbe9ff;
+}
+
+.active-song{
+    background:#2a5298 !important;
+    color:white;
+}
+
+@media(max-width:450px){
+
+    .player{
+        width:95%;
+    }
+
+    .album-art img{
+        width:100%;
+        height:220px;
+    }
+}
