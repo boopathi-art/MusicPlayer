@@ -1,69 +1,283 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music Player</title>
+    <title>AuraSound | Modern Audio Player</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
 
-<div class="player">
-
-    <h1>🎵 Music Player</h1>
-
-    <div class="album-art">
-        <img id="cover" src="https://picsum.photos/300?random=1" alt="cover">
+    <!-- Ambient Animated Background -->
+    <div class="ambient-bg">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
     </div>
 
-    <div class="song-info">
-        <h2 id="title">Song Title</h2>
-        <p id="artist">Artist Name</p>
+    <!-- Main Player Card -->
+    <main class="player-container">
+
+        <!-- Top Header Bar -->
+        <header class="player-header">
+            <div class="brand">
+                <i class="fas fa-compact-disc brand-icon"></i>
+                <span class="brand-name">AuraSound</span>
+            </div>
+            
+            <div class="header-actions">
+                <!-- Theme Selector -->
+                <div class="theme-selector">
+                    <i class="fas fa-palette"></i>
+                    <select id="theme-select" aria-label="Select Theme">
+                        <option value="dark">Dark Glass</option>
+                        <option value="cyberpunk">Cyberpunk</option>
+                        <option value="sunset">Sunset Glow</option>
+                        <option value="emerald">Emerald Night</option>
+                        <option value="light">Pure Light</option>
+                    </select>
+                </div>
+
+                <!-- Shortcuts Button -->
+                <button id="shortcuts-btn" class="icon-btn" title="Keyboard Shortcuts (?)">
+                    <i class="fas fa-keyboard"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Album Artwork Section -->
+        <section class="album-section">
+            <div class="album-wrapper">
+                <div class="vinyl-record" id="vinyl"></div>
+                <img id="cover" src="https://picsum.photos/300?random=1" alt="Album Cover" class="album-art">
+                <button id="favorite-btn" class="fav-badge" title="Add to Favorites (L)">
+                    <i class="far fa-heart"></i>
+                </button>
+            </div>
+
+            <div class="song-details">
+                <h2 id="title">Select a Song</h2>
+                <p id="artist">Artist Name</p>
+            </div>
+        </section>
+
+        <!-- Web Audio API Visualizer Canvas -->
+        <div class="visualizer-container">
+            <canvas id="visualizer"></canvas>
+        </div>
+
+        <!-- Audio Element -->
+        <audio id="audio" crossorigin="anonymous"></audio>
+
+        <!-- Time & Seek Progress Bar -->
+        <section class="progress-section">
+            <div class="time-display">
+                <span id="current-time">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+            <div class="slider-wrapper">
+                <input type="range" id="progress" min="0" value="0" step="0.1" aria-label="Seek Progress">
+                <div class="slider-fill" id="progress-fill"></div>
+            </div>
+        </section>
+
+        <!-- Main Controls -->
+        <section class="controls-section">
+            <button id="shuffle" class="control-btn mode-btn" title="Shuffle (S)">
+                <i class="fas fa-random"></i>
+            </button>
+
+            <button id="prev" class="control-btn nav-btn" title="Previous (P)">
+                <i class="fas fa-step-backward"></i>
+            </button>
+
+            <button id="play" class="control-btn play-btn" title="Play / Pause (Space)">
+                <i class="fas fa-play"></i>
+            </button>
+
+            <button id="next" class="control-btn nav-btn" title="Next (N)">
+                <i class="fas fa-step-forward"></i>
+            </button>
+
+            <button id="repeat" class="control-btn mode-btn" title="Repeat Mode (R)">
+                <i class="fas fa-redo"></i>
+                <span id="repeat-indicator" class="badge"></span>
+            </button>
+        </section>
+
+        <!-- Secondary Controls Bar (Volume & Speed) -->
+        <section class="secondary-controls">
+            <div class="volume-container">
+                <button id="mute-btn" class="icon-btn" title="Mute / Unmute (M)">
+                    <i class="fas fa-volume-up" id="volume-icon"></i>
+                </button>
+                <div class="slider-wrapper volume-slider-wrapper">
+                    <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+                    <div class="slider-fill" id="volume-fill"></div>
+                </div>
+            </div>
+
+            <div class="speed-container">
+                <i class="fas fa-tachometer-alt speed-icon"></i>
+                <select id="speed-select" aria-label="Playback Speed">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Tabbed Navigation Panels -->
+        <section class="panel-section">
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="playlist-panel">
+                    <i class="fas fa-list"></i> Playlist
+                </button>
+                <button class="tab-btn" data-tab="equalizer-panel">
+                    <i class="fas fa-sliders-h"></i> Equalizer
+                </button>
+                <button class="tab-btn" data-tab="lyrics-panel">
+                    <i class="fas fa-quote-right"></i> Lyrics
+                </button>
+            </div>
+
+            <!-- Tab 1: Playlist -->
+            <div id="playlist-panel" class="tab-content active">
+                <div class="playlist-header">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Search songs or artists...">
+                    </div>
+                    <div class="filter-pills">
+                        <button class="pill-btn active" id="filter-all">All</button>
+                        <button class="pill-btn" id="filter-favs">❤️ Favorites</button>
+                    </div>
+                </div>
+
+                <!-- Drag & Drop Upload Zone -->
+                <div class="upload-zone" id="drop-zone">
+                    <input type="file" id="file-input" accept="audio/*" multiple style="display: none;">
+                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                    <span>Drag & drop audio files or <label for="file-input" class="upload-label">Browse Files</label></span>
+                </div>
+
+                <ul id="playlist" class="playlist-list"></ul>
+            </div>
+
+            <!-- Tab 2: Equalizer -->
+            <div id="equalizer-panel" class="tab-content">
+                <div class="eq-header">
+                    <h3>5-Band Equalizer</h3>
+                    <div class="eq-preset-container">
+                        <label for="eq-preset">Preset:</label>
+                        <select id="eq-preset">
+                            <option value="flat">Flat / Custom</option>
+                            <option value="bass">Bass Boost</option>
+                            <option value="vocal">Vocal Booster</option>
+                            <option value="treble">Treble Boost</option>
+                            <option value="electronic">Electronic</option>
+                            <option value="rock">Rock</option>
+                        </select>
+                        <button id="eq-reset-btn" class="pill-btn">Reset EQ</button>
+                    </div>
+                </div>
+
+                <div class="eq-sliders-container">
+                    <div class="eq-band">
+                        <input type="range" class="eq-slider" data-band="60" min="-12" max="12" value="0" step="1">
+                        <span class="eq-value">0dB</span>
+                        <span class="eq-freq">60 Hz</span>
+                    </div>
+                    <div class="eq-band">
+                        <input type="range" class="eq-slider" data-band="230" min="-12" max="12" value="0" step="1">
+                        <span class="eq-value">0dB</span>
+                        <span class="eq-freq">230 Hz</span>
+                    </div>
+                    <div class="eq-band">
+                        <input type="range" class="eq-slider" data-band="910" min="-12" max="12" value="0" step="1">
+                        <span class="eq-value">0dB</span>
+                        <span class="eq-freq">910 Hz</span>
+                    </div>
+                    <div class="eq-band">
+                        <input type="range" class="eq-slider" data-band="3600" min="-12" max="12" value="0" step="1">
+                        <span class="eq-value">0dB</span>
+                        <span class="eq-freq">3.6 kHz</span>
+                    </div>
+                    <div class="eq-band">
+                        <input type="range" class="eq-slider" data-band="14000" min="-12" max="12" value="0" step="1">
+                        <span class="eq-value">0dB</span>
+                        <span class="eq-freq">14 kHz</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Lyrics -->
+            <div id="lyrics-panel" class="tab-content">
+                <div class="lyrics-wrapper">
+                    <div id="lyrics-content" class="lyrics-text">
+                        <p class="lyrics-placeholder">Select a song to view lyrics...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fas fa-keyboard"></i> Keyboard Shortcuts</h3>
+                <button id="close-modal" class="icon-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="shortcut-item">
+                    <kbd>Space</kbd>
+                    <span>Play / Pause</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>←</kbd> <kbd>→</kbd>
+                    <span>Seek -5s / +5s</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>↑</kbd> <kbd>↓</kbd>
+                    <span>Volume Up / Down</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>M</kbd>
+                    <span>Mute / Unmute</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>S</kbd>
+                    <span>Toggle Shuffle</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>R</kbd>
+                    <span>Toggle Repeat Mode</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>L</kbd>
+                    <span>Favorite Song</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>N</kbd> / <kbd>P</kbd>
+                    <span>Next / Previous Track</span>
+                </div>
+                <div class="shortcut-item">
+                    <kbd>?</kbd>
+                    <span>Toggle Shortcuts Guide</span>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <audio id="audio"></audio>
-
-    <div class="time">
-        <span id="current-time">0:00</span>
-        <span id="duration">0:00</span>
-    </div>
-
-    <input type="range" id="progress" value="0">
-
-    <div class="controls">
-        <button id="prev">
-            <i class="fas fa-backward"></i>
-        </button>
-
-        <button id="play">
-            <i class="fas fa-play"></i>
-        </button>
-
-        <button id="next">
-            <i class="fas fa-forward"></i>
-        </button>
-    </div>
-
-    <div class="volume-section">
-        <i class="fas fa-volume-up"></i>
-        <input type="range"
-               id="volume"
-               min="0"
-               max="1"
-               step="0.1"
-               value="1">
-    </div>
-
-    <div class="playlist">
-        <h3>Playlist</h3>
-        <ul id="playlist"></ul>
-    </div>
-
-</div>
-
-<script src="script.js"></script>
-
+    <script src="script.js"></script>
 </body>
 </html>
